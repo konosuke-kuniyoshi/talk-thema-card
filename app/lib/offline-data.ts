@@ -27,7 +27,7 @@ export const OFFLINE_CARDS: LocalCard[] = [
   { id: 'hobby-9', genreId: 'daily', question: '最近ハマっている食べ物やコンビニスイーツは？', description: 'おすすめがあれば教えてください' },
   { id: 'hobby-12', genreId: 'daily', question: 'スマホのバッテリー残量、何％くらいから気になりだす？', description: '充電器を持ち歩く派ですか？' },
   { id: 'daily-1', genreId: 'daily', question: '世間では人気だけど、自分はハマらなかったものは？', description: '理由や、試してみた感想を教えてください' },
-  { id: 'daily-2', genreId: 'daily', question: 'おにぎりの具TOP3は？', description: '順位をつけるなら？' },
+  { id: 'daily-2', genreId: 'daily', question: 'おにぎりの具TOP3は？', description: '1位の理由は？' },
   { id: 'daily-3', genreId: 'daily', question: '自分を動物に例えるなら？', description: 'そう思う理由も教えてください' },
   { id: 'daily-4', genreId: 'daily', question: '第一印象で誤解されやすいことは？', description: '実際の自分との違いはありますか？' },
   { id: 'past-11', genreId: 'daily', question: '人にはなかなか気づかれない、地味なこだわりは？', description: '自分だけのルールや習慣はありますか？' },

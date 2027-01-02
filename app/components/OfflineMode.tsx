@@ -194,6 +194,14 @@ export default function OfflineMode() {
     setSelectedGenres([...PRESETS[preset].genres]);
   };
 
+  const selectAllGenres = () => {
+    setSelectedPreset(null);
+    setSelectedGenres(availableGenres.map(({ id }) => id));
+  };
+
+  const areAllGenresSelected = selectedPreset === null
+    && availableGenres.every(({ id }) => selectedGenres.includes(id));
+
   const startGame = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const shuffled = [...availableCards];
@@ -201,7 +209,12 @@ export default function OfflineMode() {
       const swapIndex = Math.floor(Math.random() * (index + 1));
       [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
     }
-    setDeck(shuffled.slice(0, effectiveCardCount));
+    const selectedCards = shuffled.slice(0, effectiveCardCount);
+    selectedCards.sort((a, b) =>
+      availableGenres.findIndex((genre) => genre.id === a.genreId)
+      - availableGenres.findIndex((genre) => genre.id === b.genreId),
+    );
+    setDeck(selectedCards);
     setCurrentIndex(0);
   };
 
@@ -226,13 +239,6 @@ export default function OfflineMode() {
       {!isPlaying ? (
         <div className="space-y-8 p-5 sm:p-8">
           <form onSubmit={startGame} className="space-y-8">
-          <section aria-label={t('offline.solo')} className="rounded-2xl border border-violet-100 bg-violet-50/70 p-4">
-            <div>
-              <p className="text-sm font-bold text-violet-950">{t('offline.solo')}</p>
-              <p className="mt-0.5 text-xs text-violet-700">{t('offline.soloDescription')}</p>
-            </div>
-          </section>
-
           <section aria-labelledby="genres-title">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
@@ -258,6 +264,14 @@ export default function OfflineMode() {
                   {t(label)}
                 </button>
               ))}
+              <button
+                type="button"
+                aria-pressed={areAllGenresSelected}
+                onClick={selectAllGenres}
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${areAllGenresSelected ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+              >
+                {t('setup.allGenres')}
+              </button>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {availableGenres.map((genre) => {
