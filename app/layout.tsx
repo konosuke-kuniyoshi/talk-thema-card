@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import { I18nProvider } from "./lib/i18n";
 import "./globals.css";
@@ -34,6 +35,7 @@ export default function RootLayout({
           <LanguageSwitcher />
           {children}
         </I18nProvider>
+        <Analytics />
       </body>
     </html>
   );
