@@ -22,7 +22,7 @@ export const LANGUAGE_OPTIONS: { value: Language; name: string; label: string }[
 ];
 
 const japaneseMessages = {
-  'home.title': 'トークテーマカード',
+  'home.title': '会話が弾む、トークテーマカード',
   'home.description': 'カードをきっかけに、いつもの会話をもっと楽しく。',
   'mode.label': 'プレイモード',
   'mode.offline': 'オフライン',
@@ -41,12 +41,6 @@ const japaneseMessages = {
   'preset.firstMeeting': '初対面',
   'preset.workplace': '職場',
   'preset.friends': '友達',
-  'playStyle.title': '遊び方',
-  'playStyle.cards': 'テーマトーク',
-  'playStyle.prediction': '予想ゲーム',
-  'playStyle.commonGround': '共通点探し',
-  'playStyle.predictionHint': '1人を選び、みんなでその人の答えを予想してから本人に聞いてみましょう。',
-  'playStyle.commonGroundHint': '全員が答えたあと、みんなに共通することを探してみましょう。',
   'themes.title': '話したいテーマ',
   'themes.hint': '好きなジャンルを選んでください。',
   'themes.availableCards': '{count}枚のカード',

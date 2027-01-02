@@ -15,7 +15,6 @@ import { getGenreLabel, useI18n, type MessageKey } from '../lib/i18n';
 const TIME_LIMIT_OPTIONS = [10, 30, 60, 120, 300];
 
 type PresetId = 'firstMeeting' | 'workplace' | 'friends';
-type PlayStyle = 'cards' | 'prediction' | 'commonGround';
 
 const PRESETS: Record<PresetId, { genres: string[]; excludedCardIds: string[] }> = {
   firstMeeting: { genres: ['daily', 'hobby'], excludedCardIds: [] },
@@ -33,7 +32,6 @@ export default function OfflineMode() {
   const { language, t } = useI18n();
   const [selectedGenres, setSelectedGenres] = useState<string[]>([...PRESETS.firstMeeting.genres]);
   const [selectedPreset, setSelectedPreset] = useState<PresetId | null>('firstMeeting');
-  const [playStyle, setPlayStyle] = useState<PlayStyle>('cards');
   const [cardCount, setCardCount] = useState(5);
   const [timeLimitSeconds, setTimeLimitSeconds] = useState<number | null>(null);
   const [deck, setDeck] = useState<LocalCard[]>([]);
@@ -249,9 +247,16 @@ export default function OfflineMode() {
             </div>
           </section>
 
-          <section aria-labelledby="preset-title">
-            <h3 id="preset-title" className="mb-3 font-bold text-slate-900">{t('preset.title')}</h3>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <section aria-labelledby="genres-title">
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <h3 id="genres-title" className="font-bold text-slate-900">{t('themes.title')}</h3>
+                <p className="mt-1 text-xs text-slate-500">{t('themes.hint')}</p>
+              </div>
+              <span className="text-xs font-semibold text-slate-500">{t('themes.availableCards', { count: availableCards.length })}</span>
+            </div>
+            <div className="mb-3 flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs font-semibold text-slate-500">{t('preset.title')}</span>
               {([
                 ['firstMeeting', 'preset.firstMeeting'],
                 ['workplace', 'preset.workplace'],
@@ -262,42 +267,11 @@ export default function OfflineMode() {
                   type="button"
                   aria-pressed={selectedPreset === preset}
                   onClick={() => applyPreset(preset)}
-                  className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${selectedPreset === preset ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${selectedPreset === preset ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
                 >
                   {t(label)}
                 </button>
               ))}
-            </div>
-          </section>
-
-          <section aria-labelledby="play-style-title">
-            <h3 id="play-style-title" className="mb-3 font-bold text-slate-900">{t('playStyle.title')}</h3>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {([
-                ['cards', 'playStyle.cards'],
-                ['prediction', 'playStyle.prediction'],
-                ['commonGround', 'playStyle.commonGround'],
-              ] as const).map(([style, label]) => (
-                <button
-                  key={style}
-                  type="button"
-                  aria-pressed={playStyle === style}
-                  onClick={() => setPlayStyle(style)}
-                  className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${playStyle === style ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
-                >
-                  {t(label)}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section aria-labelledby="genres-title">
-            <div className="mb-4 flex items-end justify-between gap-3">
-              <div>
-                <h3 id="genres-title" className="font-bold text-slate-900">{t('themes.title')}</h3>
-                <p className="mt-1 text-xs text-slate-500">{t('themes.hint')}</p>
-              </div>
-              <span className="text-xs font-semibold text-slate-500">{t('themes.availableCards', { count: availableCards.length })}</span>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {availableGenres.map((genre) => {
@@ -592,7 +566,7 @@ export default function OfflineMode() {
             <div className="h-full rounded-full bg-gradient-to-r from-violet-600 to-indigo-500 transition-all" style={{ width: `${((currentIndex + 1) / deck.length) * 100}%` }} />
           </div>
 
-          <article key={currentIndex} className="animate-card-flip relative flex min-h-64 flex-col items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-white px-6 pb-10 pt-16 text-center shadow-[0_20px_60px_-25px_rgba(54,44,90,0.28)] sm:px-12 sm:py-14">
+          <article key={currentIndex} className="animate-card-flip relative flex h-[22rem] flex-col items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-white px-6 pb-10 pt-16 text-center shadow-[0_20px_60px_-25px_rgba(54,44,90,0.28)] sm:h-80 sm:px-12 sm:py-14">
             <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-violet-500 via-fuchsia-400 to-amber-300" />
             <span className="absolute left-5 top-5 rounded-full bg-violet-50 px-3 py-1 text-xs font-bold text-violet-700">
               {currentCard && getGenreLabel(
@@ -601,15 +575,11 @@ export default function OfflineMode() {
                 availableGenres.find((genre) => genre.id === currentCard.genreId)?.name ?? t('genre.fallback'),
               )}
             </span>
-            <h3 className="text-2xl font-extrabold leading-relaxed text-slate-900 sm:text-3xl">{displayedCard?.question}</h3>
-            <p className="mt-4 text-sm leading-7 text-slate-500">{displayedCard?.description}</p>
+            <div className="my-auto max-h-full w-full overflow-y-auto">
+              <h3 className="text-2xl font-extrabold leading-relaxed text-slate-900 sm:text-3xl">{displayedCard?.question}</h3>
+              <p className="mt-4 text-sm leading-7 text-slate-500">{displayedCard?.description}</p>
+            </div>
           </article>
-
-          {playStyle !== 'cards' && (
-            <p className="mt-4 rounded-xl bg-violet-50 px-4 py-3 text-center text-sm font-medium text-violet-900">
-              {t(playStyle === 'prediction' ? 'playStyle.predictionHint' : 'playStyle.commonGroundHint')}
-            </p>
-          )}
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
