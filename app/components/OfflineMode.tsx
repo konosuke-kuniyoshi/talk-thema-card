@@ -209,12 +209,7 @@ export default function OfflineMode() {
       const swapIndex = Math.floor(Math.random() * (index + 1));
       [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
     }
-    const selectedCards = shuffled.slice(0, effectiveCardCount);
-    selectedCards.sort((a, b) =>
-      availableGenres.findIndex((genre) => genre.id === a.genreId)
-      - availableGenres.findIndex((genre) => genre.id === b.genreId),
-    );
-    setDeck(selectedCards);
+    setDeck(shuffled.slice(0, effectiveCardCount));
     setCurrentIndex(0);
   };
 
@@ -247,31 +242,33 @@ export default function OfflineMode() {
               </div>
               <span className="text-xs font-semibold text-slate-500">{t('themes.availableCards', { count: availableCards.length })}</span>
             </div>
-            <div className="mb-3 flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-semibold text-slate-500">{t('preset.title')}</span>
-              {([
-                ['firstMeeting', 'preset.firstMeeting'],
-                ['workplace', 'preset.workplace'],
-                ['friends', 'preset.friends'],
-              ] as const).map(([preset, label]) => (
+            <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+              <span className="text-xs font-semibold text-slate-500">{t('preset.title')}</span>
+              <div className="flex flex-wrap gap-1.5">
+                {([
+                  ['firstMeeting', 'preset.firstMeeting'],
+                  ['workplace', 'preset.workplace'],
+                  ['friends', 'preset.friends'],
+                ] as const).map(([preset, label]) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    aria-pressed={selectedPreset === preset}
+                    onClick={() => applyPreset(preset)}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${selectedPreset === preset ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
                 <button
-                  key={preset}
                   type="button"
-                  aria-pressed={selectedPreset === preset}
-                  onClick={() => applyPreset(preset)}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${selectedPreset === preset ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                  aria-pressed={areAllGenresSelected}
+                  onClick={selectAllGenres}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${areAllGenresSelected ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
                 >
-                  {t(label)}
+                  {t('setup.allGenres')}
                 </button>
-              ))}
-              <button
-                type="button"
-                aria-pressed={areAllGenresSelected}
-                onClick={selectAllGenres}
-                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${areAllGenresSelected ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
-              >
-                {t('setup.allGenres')}
-              </button>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {availableGenres.map((genre) => {
