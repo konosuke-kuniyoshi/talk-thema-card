@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "トークテーマカード",
-  description: "会話が弾むトークテーマカードゲーム",
+  description: "会話が弾む、トークテーマカードゲーム",
 };
 
 export default function RootLayout({
