@@ -14,6 +14,15 @@ import { getGenreLabel, useI18n, type MessageKey } from '../lib/i18n';
 
 const TIME_LIMIT_OPTIONS = [10, 30, 60, 120, 300];
 
+type PresetId = 'firstMeeting' | 'workplace' | 'friends';
+type PlayStyle = 'cards' | 'prediction' | 'commonGround';
+
+const PRESETS: Record<PresetId, { genres: string[]; excludedCardIds: string[] }> = {
+  firstMeeting: { genres: ['daily', 'hobby'], excludedCardIds: [] },
+  workplace: { genres: ['daily', 'hobby', 'work'], excludedCardIds: ['work-1', 'work-4'] },
+  friends: { genres: ['daily', 'hobby', 'past', 'future', 'what-if', 'ultimate-choice'], excludedCardIds: [] },
+};
+
 function formatTime(seconds: number) {
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
@@ -22,7 +31,9 @@ function formatTime(seconds: number) {
 
 export default function OfflineMode() {
   const { language, t } = useI18n();
-  const [selectedGenres, setSelectedGenres] = useState<string[]>(OFFLINE_GENRES.map((genre) => genre.id));
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([...PRESETS.firstMeeting.genres]);
+  const [selectedPreset, setSelectedPreset] = useState<PresetId | null>('firstMeeting');
+  const [playStyle, setPlayStyle] = useState<PlayStyle>('cards');
   const [cardCount, setCardCount] = useState(5);
   const [timeLimitSeconds, setTimeLimitSeconds] = useState<number | null>(null);
   const [deck, setDeck] = useState<LocalCard[]>([]);
@@ -86,6 +97,7 @@ export default function OfflineMode() {
         );
         setCustomCards(loadedCards);
         if (loadedCards.length > 0) {
+          setSelectedPreset(null);
           setSelectedGenres((current) => current.includes('original') ? current : [...current, 'original']);
         }
         if (legacyCards) {
@@ -134,6 +146,7 @@ export default function OfflineMode() {
       },
     ];
     if (saveCustomCards(nextCards)) {
+      setSelectedPreset(null);
       setSelectedGenres((current) => current.includes('original') ? current : [...current, 'original']);
       setCustomQuestion('');
       setCustomDescription('');
@@ -151,8 +164,11 @@ export default function OfflineMode() {
   const allCards = useMemo(() => [...OFFLINE_CARDS, ...customCards], [customCards]);
 
   const availableCards = useMemo(
-    () => allCards.filter((card) => selectedGenres.includes(card.genreId)),
-    [allCards, selectedGenres],
+    () => allCards.filter((card) =>
+      selectedGenres.includes(card.genreId)
+      && !(selectedPreset && PRESETS[selectedPreset].excludedCardIds.includes(card.id)),
+    ),
+    [allCards, selectedGenres, selectedPreset],
   );
   const effectiveCardCount = OFFLINE_CARD_COUNTS.includes(cardCount) && cardCount <= availableCards.length
     ? cardCount
@@ -183,9 +199,15 @@ export default function OfflineMode() {
   }, [isPlaying, isFinished, currentIndex, timeLimitSeconds]);
 
   const toggleGenre = (genreId: string) => {
+    setSelectedPreset(null);
     setSelectedGenres((current) =>
       current.includes(genreId) ? current.filter((id) => id !== genreId) : [...current, genreId],
     );
+  };
+
+  const applyPreset = (preset: PresetId) => {
+    setSelectedPreset(preset);
+    setSelectedGenres([...PRESETS[preset].genres]);
   };
 
   const startGame = (event: React.FormEvent<HTMLFormElement>) => {
@@ -224,6 +246,48 @@ export default function OfflineMode() {
             <div>
               <p className="text-sm font-bold text-violet-950">{t('offline.solo')}</p>
               <p className="mt-0.5 text-xs text-violet-700">{t('offline.soloDescription')}</p>
+            </div>
+          </section>
+
+          <section aria-labelledby="preset-title">
+            <h3 id="preset-title" className="mb-3 font-bold text-slate-900">{t('preset.title')}</h3>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {([
+                ['firstMeeting', 'preset.firstMeeting'],
+                ['workplace', 'preset.workplace'],
+                ['friends', 'preset.friends'],
+              ] as const).map(([preset, label]) => (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={selectedPreset === preset}
+                  onClick={() => applyPreset(preset)}
+                  className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${selectedPreset === preset ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                >
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="play-style-title">
+            <h3 id="play-style-title" className="mb-3 font-bold text-slate-900">{t('playStyle.title')}</h3>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {([
+                ['cards', 'playStyle.cards'],
+                ['prediction', 'playStyle.prediction'],
+                ['commonGround', 'playStyle.commonGround'],
+              ] as const).map(([style, label]) => (
+                <button
+                  key={style}
+                  type="button"
+                  aria-pressed={playStyle === style}
+                  onClick={() => setPlayStyle(style)}
+                  className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${playStyle === style ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                >
+                  {t(label)}
+                </button>
+              ))}
             </div>
           </section>
 
@@ -541,7 +605,13 @@ export default function OfflineMode() {
             <p className="mt-4 text-sm leading-7 text-slate-500">{displayedCard?.description}</p>
           </article>
 
-          <div className="mt-7 flex items-center gap-3">
+          {playStyle !== 'cards' && (
+            <p className="mt-4 rounded-xl bg-violet-50 px-4 py-3 text-center text-sm font-medium text-violet-900">
+              {t(playStyle === 'prediction' ? 'playStyle.predictionHint' : 'playStyle.commonGroundHint')}
+            </p>
+          )}
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => setCurrentIndex((index) => Math.max(0, index - 1))}
@@ -553,7 +623,14 @@ export default function OfflineMode() {
             <button
               type="button"
               onClick={() => setCurrentIndex((index) => index + 1)}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-slate-300 transition hover:bg-violet-700"
+              className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
+            >
+              {t('game.skip')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentIndex((index) => index + 1)}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-slate-300 transition hover:bg-violet-700 sm:w-auto sm:flex-1"
             >
               {currentIndex === deck.length - 1 ? t('game.end') : (
                 <>
