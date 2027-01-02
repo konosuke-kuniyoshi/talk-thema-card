@@ -18,6 +18,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "トークテーマカード",
   description: "会話が弾む、トークテーマカードゲーム",
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
@@ -27,9 +31,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <head>
-        <link rel="icon" href="/favicon.svg" />
-      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans bg-gray-50 min-h-screen flex flex-col`}>
         <I18nProvider>
           <LanguageSwitcher />
