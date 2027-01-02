@@ -5,7 +5,6 @@ import {
   OFFLINE_CARD_COUNTS,
   OFFLINE_CARDS,
   OFFLINE_CUSTOM_CARDS_STORAGE_KEY,
-  LEGACY_OFFLINE_CUSTOM_CARDS_STORAGE_KEY,
   OFFLINE_GENRES,
   type LocalCard,
 } from '../lib/offline-data';
@@ -78,12 +77,8 @@ export default function OfflineMode() {
   useEffect(() => {
     try {
       const currentCards = window.localStorage.getItem(OFFLINE_CUSTOM_CARDS_STORAGE_KEY);
-      const legacyCards = currentCards === null
-        ? window.localStorage.getItem(LEGACY_OFFLINE_CUSTOM_CARDS_STORAGE_KEY)
-        : null;
-      const savedCards = currentCards ?? legacyCards;
-      if (savedCards) {
-        const parsed: unknown = JSON.parse(savedCards);
+      if (currentCards) {
+        const parsed: unknown = JSON.parse(currentCards);
         if (!Array.isArray(parsed)) {
           throw new Error('Invalid saved cards');
         }
@@ -97,15 +92,6 @@ export default function OfflineMode() {
         if (loadedCards.length > 0) {
           setSelectedPreset(null);
           setSelectedGenres((current) => current.includes('original') ? current : [...current, 'original']);
-        }
-        if (legacyCards) {
-          try {
-            window.localStorage.setItem(OFFLINE_CUSTOM_CARDS_STORAGE_KEY, legacyCards);
-            window.localStorage.removeItem(LEGACY_OFFLINE_CUSTOM_CARDS_STORAGE_KEY);
-          } catch (error) {
-            console.error('Failed to migrate custom cards:', error);
-            setStorageError('storage.saveError');
-          }
         }
       }
     } catch (error) {

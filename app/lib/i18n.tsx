@@ -5,9 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useSyncExternalStore
 export type Language = 'ja' | 'en' | 'ko' | 'vi' | 'hi' | 'bn' | 'zh-CN' | 'es';
 type MessageKey = keyof typeof japaneseMessages;
 
-const LANGUAGE_STORAGE_KEY = 'talk-thema-card-language';
-const LEGACY_LANGUAGE_STORAGE_KEY = 'talk-deck-language';
-const LANGUAGE_CHANGE_EVENT = 'talk-thema-card-language-change';
+const LANGUAGE_STORAGE_KEY = 'talk-theme-card-language';
+const LANGUAGE_CHANGE_EVENT = 'talk-theme-card-language-change';
 let inMemoryLanguage: Language = 'ja';
 
 export const LANGUAGE_OPTIONS: { value: Language; name: string; label: string }[] = [
@@ -962,8 +961,6 @@ function getLanguageSnapshot(): Language {
   try {
     const savedLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
     if (isLanguage(savedLanguage)) return savedLanguage;
-    const legacyLanguage = window.localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY);
-    if (isLanguage(legacyLanguage)) return legacyLanguage;
   } catch (error) {
     console.error('Failed to load language preference:', error);
   }
@@ -1034,19 +1031,6 @@ export function I18nProvider({ children }: Readonly<{ children: React.ReactNode 
   );
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === null) {
-        const legacyLanguage = window.localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY);
-        if (isLanguage(legacyLanguage)) {
-          window.localStorage.setItem(LANGUAGE_STORAGE_KEY, legacyLanguage);
-          window.localStorage.removeItem(LEGACY_LANGUAGE_STORAGE_KEY);
-          window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
-        }
-      }
-    } catch (error) {
-      console.error('Failed to migrate language preference:', error);
-    }
-
     document.documentElement.lang = language;
     document.title = getMessage(language, 'home.title');
     document.querySelector('meta[name="description"]')
