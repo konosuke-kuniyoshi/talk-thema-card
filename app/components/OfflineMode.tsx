@@ -17,7 +17,7 @@ type PresetId = 'firstMeeting' | 'workplace' | 'friends';
 
 const PRESETS: Record<PresetId, { genres: string[]; excludedCardIds: string[] }> = {
   firstMeeting: { genres: ['daily', 'hobby'], excludedCardIds: [] },
-  workplace: { genres: ['daily', 'hobby', 'work'], excludedCardIds: ['work-1', 'work-4'] },
+  workplace: { genres: ['daily', 'hobby', 'work'], excludedCardIds: [] },
   friends: { genres: ['daily', 'hobby', 'past', 'future', 'what-if', 'ultimate-choice'], excludedCardIds: [] },
 };
 
